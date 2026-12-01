@@ -1,12 +1,12 @@
 def read_input(fpath: str):
-    with open(fpath, 'r') as f:
+    with open(fpath, "r") as f:
         lines = f.readlines()
         lines = [int(l.strip()) for l in lines]
     return lines
 
 
 def main():
-    ids = read_input('input.txt')
+    ids = read_input("input.txt")
     counts = {}
     for i in ids:
         if i not in counts:
@@ -18,11 +18,5 @@ def main():
     return ranked[0][0] * ranked[1][0] * ranked[2][0]
 
 
-
-
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     print(main())
-
-
-
