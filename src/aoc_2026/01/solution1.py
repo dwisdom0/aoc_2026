@@ -7,10 +7,19 @@ def read_input(fpath: str):
 
 def main():
     ids = read_input('input.txt')
-    # first do it the easy way
-    from collections import Counter
-    top3 = Counter(ids).most_common(3)
-    return top3[0][0] * top3[1][0] * top3[2][0]
+    counts = {}
+    for i in ids:
+        if i not in counts:
+            counts[i] = 1
+            continue
+        counts[i] += 1
+
+    ranked = sorted([(k, v) for k, v in counts.items()], key=lambda x: x[1], reverse=True)
+    return ranked[0][0] * ranked[1][0] * ranked[2][0]
+
+
+
+
 
 if __name__ == '__main__':
     print(main())
