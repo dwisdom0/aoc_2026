@@ -11,3 +11,6 @@ wheels/
 
 # AOC inputs
 **/input.txt
+
+# MacOS
+.DS_Store
