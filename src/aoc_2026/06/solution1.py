@@ -14,44 +14,8 @@ def build_adj_dict(lines: list[str]) -> dict[int, set[int]]:
         k, csvs = line.split("-")
         vs = {int(v) for v in csvs.split(",")}
         adj_dict[int(k)] = vs
-        # for v in vs:
-        #     adj_dict[v].add(k)
 
     return adj_dict
-
-
-def shortest_path(
-    adj_mat: tuple[tuple[int]],
-    start: int,
-    end: int,
-    depth: int = 0,
-    seen: set | None = None,
-):
-    # print(f'call {start=}, {end=}, {depth=}, {seen=}')
-    if seen is None:
-        seen = {start}
-    seen.add(start)
-
-    if depth >= 500:
-        raise RuntimeError("recursed too many times")
-    if start == end:
-        # print(f'return {depth} from call {start=}, {end=}, {depth=}, {seen=}')
-        return depth
-    best_depth = int(1e9)
-    for i, neighbor in enumerate(adj_mat[start]):
-        if i in seen:
-            continue
-        if neighbor == 0:
-            continue
-        seen.add(i)
-        new_depth = shortest_path(adj_mat, i, end, depth + 1, seen)
-        seen.remove(i)
-        if new_depth >= best_depth:
-            continue
-        best_depth = new_depth
-
-    # print(f'return {best_depth} from call {start=}, {end=}, {depth=}, {seen=}')
-    return best_depth
 
 
 def build_adj_mat(adj_dict: dict[int, set[int]]) -> tuple[tuple[int]]:
@@ -77,35 +41,50 @@ def build_adj_mat(adj_dict: dict[int, set[int]]) -> tuple[tuple[int]]:
     return tuple(tuple_adj_mat)
 
 
+def get_neighbors(adj_mat: tuple[tuple[int]], node: int) -> list[int]:
+    row = adj_mat[node]
+    neighbors = []
+    for i, val in enumerate(row):
+        if val == 1:
+            neighbors.append(i)
+    return neighbors
+
+
 def solve(adj_mat: tuple[tuple[int]]) -> int:
-    # find the midpoint of a graph
-    # using an adjacenty matrix
-    # I think this means we want to find the node
-    # that's equally far from 4 nodes that have exactly 3 edges
-    # which seems like a dynamic programming thing
-    # like start with the nodes that have 3 edges first
-    # and then work our way inwards
-    # keeping track of the distance to the 4 neaerest 3-edge nodes
 
-    border_nodes = []
-    for i, row in enumerate(adj_mat):
-        if sum(row) == 3:
-            border_nodes.append(i)
-    print(f"{border_nodes=}")
+    # figure out the border circle
+    # the 4 corners with only 2 edges
+    # and the sides with 3 edges
+    # then find all the ones that are adjacent to the border
+    # add them to the border
+    # and so on until we reach the center
+    seen = set()
+    active_border = set()
+    for node, row in enumerate(adj_mat):
+        row_sum = sum(row)
+        if row_sum == 2 or row_sum == 3:
+            seen.add(node)
+            active_border.add(node)
 
-    for node in range(len(adj_mat)):
-        border_dist_counts = defaultdict(lambda: 0)
-        for border_node in border_nodes:
-            print(f"checking {node} to {border_node}...")
-            dist = shortest_path(adj_mat, node, border_node)
-            border_dist_counts[dist] += 1
-        # if any of the distances show up 4 times, that's the midpoint
-        for border_dist_count in border_dist_counts.values():
-            if border_dist_count == 4:
-                # convert back into 1-indexed
-                return node + 1
+    # eventually we'll circle all the way down to the final 8
+    # around the final center node
+    last_added_to_seen = 0
+    while len(active_border) > 1:
+        new_active_border = set()
 
-    raise RuntimeError("could not find a midpoint")
+        # add all the interior neighbors to a new border ring
+        # that we'll use as the border during the next loop
+        for border_node in active_border:
+            neighbors = get_neighbors(adj_mat, border_node)
+            for neighbor in neighbors:
+                if neighbor not in seen:
+                    new_active_border.add(neighbor)
+                    seen.add(neighbor)
+                    last_added_to_seen = neighbor
+        active_border = new_active_border
+
+    # convert back to 1-indexed
+    return last_added_to_seen + 1
 
 
 def main():
