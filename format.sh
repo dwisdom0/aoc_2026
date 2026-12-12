@@ -1,2 +1,2 @@
-uvx ruff format
-uvx ruff check --extend-select I --fix
+uvx --offline ruff format
+uvx --offline ruff check --extend-select I --fix
