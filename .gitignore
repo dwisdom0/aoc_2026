@@ -9,8 +9,10 @@ wheels/
 # Virtual environments
 .venv
 
-# AOC inputs
+# Advent of Code
 **/input.txt
+**/prompt1.txt
+**/prompt2.txt
 
 # MacOS
 .DS_Store
